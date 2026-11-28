@@ -21,3 +21,4 @@ class UserRead(BaseModel):
 
 class UserInDB(UserRead):
     hashed_password: str
+

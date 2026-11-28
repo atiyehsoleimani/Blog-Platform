@@ -1,6 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.models import User
+from app.models import User, Follow
 from app.contracts.user_repository import UserRepository
 from app.schemas.user import UserInDB, UserRead
 
@@ -41,3 +41,10 @@ class SqlAlchemyUserRepository(UserRepository):
         session.commit()
         session.refresh(user)
         return UserRead.model_validate(user)
+
+    
+
+        
+
+
+    

@@ -1,0 +1,25 @@
+meta {
+  name: Follow
+  type: http
+  seq: 16
+}
+
+post {
+  url: http://127.0.0.1:8000/users/11/follow
+  body: none
+  auth: bearer
+}
+
+headers {
+  Authorization: Bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMCIsImV4cCI6MTc5NTcwMTU2Mn0._9zIYSm5_Iok6v5IgaeY4sOBMDBDsbbJdI-4xIgUTWY
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

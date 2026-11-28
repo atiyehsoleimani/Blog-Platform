@@ -19,6 +19,7 @@ class UserRepository(ABC):
     def add(self, email: str, username: str, hashed_password: str) -> UserRead:
         raise NotImplementedError
 
+
     def exists_by_id(self, id: int) -> bool:
         return self.get_by_id(id) is not None
 
@@ -27,3 +28,5 @@ class UserRepository(ABC):
 
     def exists_by_email(self, email: str) -> bool:
         return self.get_by_email(email) is not None
+
+    

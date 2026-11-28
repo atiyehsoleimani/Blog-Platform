@@ -1,5 +1,5 @@
 from app.contracts.user_repository import UserRepository
-from app.schemas.user import UserCreate, UserRead, UserInDB, Token
+from app.schemas.user import UserCreate, UserRead, UserInDB
 import app.security as security
 class UserAlreadyExistsError(Exception):
     pass
@@ -43,3 +43,5 @@ class UserUseCases:
         if user is None:
              raise InvalidCredentialError
         return user
+
+

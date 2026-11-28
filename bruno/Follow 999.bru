@@ -1,0 +1,25 @@
+meta {
+  name: Follow 999
+  type: http
+  seq: 17
+}
+
+post {
+  url: http://127.0.0.1:8000/users/999/follow
+  body: none
+  auth: bearer
+}
+
+headers {
+  Authorization: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMCIsImV4cCI6MTc5NTcwNDI2MH0.LUsRKLTQjuMn99owfsjDSQRHeTkyBlZH8b0kTi7LQdg
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
