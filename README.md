@@ -202,7 +202,7 @@ The API allows this page to call it with CORS (`CORSMiddleware` in `app/main.py`
 
 ### Postman / Bruno collection
 
-- `postman/blog-platform.postman_collection.json`: import it in Postman.
+- `postman/Blog Platform Postman.json`: import it in Postman.
 - `bruno/`: the same requests for [Bruno](https://www.usebruno.com/).
 
 Log in first, then paste your token into the **Auth** tab (Bearer Token).
@@ -221,7 +221,7 @@ uv run pytest -v
 
 **Unit tests** (no database, no HTTP):
 
-- `tests/test_security.py`: password hashing and JWT tokens
+- `tests/test_unit.py`: password hashing and JWT tokens
 
 **Integration tests** (the whole API with the test database):
 
