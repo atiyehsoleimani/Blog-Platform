@@ -1,0 +1,25 @@
+meta {
+  name: unfollow
+  type: http
+  seq: 20
+}
+
+delete {
+  url: http://127.0.0.1:8000/users/1/follow
+  body: none
+  auth: bearer
+}
+
+headers {
+  Authorization: bearer
+}
+
+auth:bearer {
+  token: 
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

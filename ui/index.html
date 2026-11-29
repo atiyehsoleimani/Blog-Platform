@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* dark navy theme (default) */
+    --bg: #0c122b;
+    --bg-glow: radial-gradient(1200px 600px at 85% -10%, rgba(74, 74, 216, .35), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(152, 48, 130, .28), transparent 60%);
+    --surface: #161a44;
+    --surface-2: #1f2358;
+    --ink: #ffffff;
+    --ink-2: #c9cbe6;
+    --ink-3: #8b8fbf;
+    --line: rgba(255, 255, 255, .14);
+    --accent: #59bdf7;
+    --accent-ink: #0c122b;
+    --accent-soft: rgba(89, 189, 247, .18);
+    --grad: linear-gradient(90deg, #4a4ad8 0%, #59bdf7 38%, #983082 72%, #e82e82 100%);
+    --ok: #35cdb4; --ok-soft: rgba(53, 205, 180, .16);
+    --warn: #ffbc29; --warn-soft: rgba(255, 188, 41, .16);
+    --err: #ec6469; --err-soft: rgba(236, 100, 105, .18);
+    --shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    --font: "Work Sans", Helvetica, Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f5fb;
+    --bg-glow: radial-gradient(1200px 600px at 85% -10%, rgba(74, 74, 216, .10), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(232, 46, 130, .07), transparent 60%);
+    --surface: #ffffff;
+    --surface-2: #eceef8;
+    --ink: #0c122b;
+    --ink-2: #3a3f66;
+    --ink-3: #6f7398;
+    --line: #dcdfee;
+    --accent: #4a4ad8;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(74, 74, 216, .12);
+    --ok: #1f9e88; --ok-soft: #dff5f1;
+    --warn: #a8740a; --warn-soft: #fdf1d6;
+    --err: #c9434a; --err-soft: #fbe3e4;
+    --shadow: 0 8px 24px rgba(12, 18, 43, .08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg-glow), var(--bg); background-attachment: fixed; color: var(--ink); font: 300 16px/1.6 var(--font); min-height: 100vh; }
+  h1, h2, h3 { font-family: var(--font); font-weight: 400; letter-spacing: -.005em; margin: 0; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  b, strong { font-weight: 600; }
+
+  /* ---------- header ---------- */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); }
+  header::after { content: ""; display: block; height: 3px; background: var(--grad); }
+  .bar { max-width: 1240px; margin: 0 auto; padding: 16px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  @media (max-width: 1100px) { .brand small { display: none; } }
+  .brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+  .brand::before { content: ""; width: 6px; height: 34px; background: linear-gradient(180deg, #4a4ad8, #59bdf7 45%, #e82e82); }
+  .brand h1 { font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .brand small { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+  .api { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); padding: 4px 6px 4px 12px; }
+  .api input { border: 0; background: transparent; width: 170px; font-family: var(--mono); font-size: 13px; outline: none; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); flex: none; }
+  .dot.up { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+  .dot.down { background: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+  .chip { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); padding: 4px 6px 4px 4px; }
+  .avatar { width: 30px; height: 30px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4a4ad8, #983082); flex: none; text-transform: uppercase; }
+
+  /* ---------- layout ---------- */
+  main { max-width: 1240px; margin: 0 auto; padding: 26px 20px 60px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--line); width: 100%; }
+  .tabs button { border: 0; background: transparent; padding: 10px 22px; cursor: pointer; color: var(--ink-3); font-weight: 400; font-size: 17px; position: relative; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 500; }
+  .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--grad); }
+  .panel { display: none; }
+  .panel.active { display: grid; gap: 20px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .row2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--line); padding: 24px; box-shadow: var(--shadow); position: relative; }
+  .card::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; background: linear-gradient(180deg, #4a4ad8, #59bdf7, #983082); }
+  .card h2 { font-size: 24px; font-weight: 400; margin-bottom: 4px; }
+  .card .sub { color: var(--ink-3); font-size: 13px; margin: 0 0 16px; }
+  .card .sub code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); color: var(--accent); padding: 1px 6px; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--ink-2); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .1em; }
+  input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); padding: 10px 12px; outline: none; border-radius: 0;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { min-height: 120px; resize: vertical; }
+  .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .inline input[type=number] { width: 110px; }
+  .inline select { width: auto; }
+
+  .btn { border: 1px solid var(--line); background: transparent; padding: 9px 16px; cursor: pointer; font-weight: 500; white-space: nowrap; border-radius: 0; transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { border-color: var(--ink-2); background: var(--surface-2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.1); background: var(--accent); }
+  .btn.danger { color: var(--err); border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+  .btn.danger:hover { background: var(--err-soft); border-color: var(--err); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn.ghost:hover { color: var(--ink); background: var(--surface-2); }
+  .btn.small { padding: 5px 11px; font-size: 13px; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ---------- posts ---------- */
+  .post { border: 1px solid var(--line); border-left: 3px solid #59bdf7; padding: 18px 20px; background: var(--bg); }
+  .post:nth-child(3n+2) { border-left-color: #4a4ad8; }
+  .post:nth-child(3n+3) { border-left-color: #e82e82; }
+  .post + .post { margin-top: 12px; }
+  .post h3 { font-size: 21px; font-weight: 500; }
+  .meta { color: var(--ink-3); font-size: 12.5px; margin: 4px 0 12px; display: flex; gap: 12px; flex-wrap: wrap; text-transform: uppercase; letter-spacing: .06em; }
+  .meta .mine { color: var(--accent); font-weight: 600; }
+  .post .body { white-space: pre-wrap; color: var(--ink-2); }
+  .post .body a { color: var(--accent); }
+  .post .edit { display: none; }
+  .post.editing .view { display: none; }
+  .post.editing .edit { display: block; }
+  .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: var(--ink-3); font-size: 13px; }
+  .empty { text-align: center; color: var(--ink-3); padding: 30px 10px; border: 1px dashed var(--line); }
+
+  /* ---------- people ---------- */
+  .person { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .person + .person { border-top: 1px solid var(--line); }
+  .person .who { flex: 1; min-width: 0; }
+  .person .who b { display: block; font-weight: 500; }
+  .person .who span { color: var(--ink-3); font-size: 13px; }
+
+  /* ---------- profile ---------- */
+  .profile { display: flex; align-items: center; gap: 18px; }
+  .profile .avatar { width: 60px; height: 60px; font-size: 22px; }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 18px 0 0; font-size: 14px; }
+  dl.facts dt { color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; align-self: center; }
+  dl.facts dd { margin: 0; font-family: var(--mono); font-size: 13px; word-break: break-all; }
+
+  /* ---------- inspector ---------- */
+  aside { position: sticky; top: 92px; }
+  aside .card { padding: 18px; }
+  .log { max-height: calc(100vh - 220px); overflow: auto; margin: 0 -6px; padding: 0 6px; }
+  .entry { border: 1px solid var(--line); margin-bottom: 8px; overflow: hidden; background: var(--bg); }
+  .entry summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .entry summary::-webkit-details-marker { display: none; }
+  .method { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 6px; background: var(--surface-2); color: var(--accent); min-width: 56px; text-align: center; }
+  .path { font-family: var(--mono); font-size: 12px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .code { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 2px 7px; }
+  .c2 { color: var(--ok); background: var(--ok-soft); }
+  .c4 { color: var(--warn); background: var(--warn-soft); }
+  .c5, .c0 { color: var(--err); background: var(--err-soft); }
+  .ms { color: var(--ink-3); font-size: 11px; font-family: var(--mono); }
+  .entry pre { margin: 0; padding: 10px 12px; background: var(--surface-2); font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+  .entry pre .k { color: var(--ink-3); }
+
+  /* ---------- toast ---------- */
+  #toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(520px, calc(100% - 32px)); }
+  .toast { background: #0c122b; color: #fff; border: 1px solid rgba(255,255,255,.15); border-left: 3px solid #59bdf7; padding: 11px 14px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: baseline; font-size: 14px; animation: in .18s ease-out; }
+  .toast .code { flex: none; }
+  @keyframes in { from { transform: translateY(8px); opacity: 0; } }
+  .hidden { display: none !important; }
+
+  /* ---------- show / hide password ---------- */
+  .pw { position: relative; }
+  .pw input { padding-right: 76px; }
+  .pw-toggle {
+    position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--accent); cursor: pointer;
+    font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; padding: 6px 8px;
+  }
+  .pw-toggle:hover { background: var(--surface-2); }
+  .pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <h1>Blog Platform</h1>
+      <small>FastAPI · PostgreSQL · JWT</small>
+    </div>
+    <div class="api" title="Where your FastAPI app runs">
+      <span class="dot" id="healthDot"></span>
+      <input id="apiUrl" type="text" spellcheck="false" aria-label="API address">
+      <button class="btn small ghost" id="checkHealth">Check</button>
+    </div>
+    <div class="chip hidden" id="userChip">
+      <span class="avatar" id="chipAvatar"></span>
+      <span id="chipName"></span>
+      <button class="btn small ghost" id="logoutBtn">Log out</button>
+    </div>
+    <button class="btn small ghost" id="themeBtn" aria-label="Switch theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="account" aria-selected="true">Account</button>
+      <button role="tab" data-tab="posts" aria-selected="false">Posts</button>
+      <button role="tab" data-tab="people" aria-selected="false">People</button>
+    </nav>
+
+    <!-- ACCOUNT -->
+    <div class="panel active" id="tab-account">
+      <div class="row2" id="authForms">
+        <form class="card" id="registerForm">
+          <h2>Create an account</h2>
+          <p class="sub"><code>POST /auth/register</code> · password stored as an Argon2 hash</p>
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" placeholder="mary@example.com" required>
+          <label for="regName">Username</label>
+          <input id="regName" type="text" placeholder="mary" required>
+          <label for="regPass">Password</label>
+          <div class="pw">
+            <input id="regPass" type="password" placeholder="at least 8 characters" required>
+            <button type="button" class="pw-toggle" aria-controls="regPass" aria-pressed="false">Show</button>
+          </div>
+          <div class="actions"><button class="btn primary" type="submit">Register</button></div>
+        </form>
+        <form class="card" id="loginForm">
+          <h2>Log in</h2>
+          <p class="sub"><code>POST /auth/login</code> · OAuth2 form, answers with a JWT</p>
+          <label for="logEmail">Email</label>
+          <input id="logEmail" type="email" placeholder="mary@example.com" required>
+          <label for="logPass">Password</label>
+          <div class="pw">
+            <input id="logPass" type="password" required>
+            <button type="button" class="pw-toggle" aria-controls="logPass" aria-pressed="false">Show</button>
+          </div>
+          <div class="actions"><button class="btn primary" type="submit">Log in</button></div>
+        </form>
+      </div>
+
+      <div class="card hidden" id="profileCard">
+        <div class="profile">
+          <span class="avatar" id="profAvatar"></span>
+          <div>
+            <h2 id="profName"></h2>
+            <p class="sub" style="margin:0"><code>GET /auth/me</code> · identity comes from the token</p>
+          </div>
+        </div>
+        <dl class="facts">
+          <dt>User id</dt><dd id="profId"></dd>
+          <dt>Email</dt><dd id="profEmail"></dd>
+          <dt>Member since</dt><dd id="profSince"></dd>
+          <dt>Token</dt><dd id="profToken"></dd>
+        </dl>
+        <div class="actions">
+          <button class="btn" id="refreshMe">Who am I?</button>
+          <button class="btn" id="goPosts">My posts →</button>
+          <button class="btn ghost" id="logoutBtn2">Log out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTS -->
+    <div class="panel" id="tab-posts">
+      <form class="card" id="composeForm">
+        <h2>Write a post</h2>
+        <p class="sub"><code>POST /posts</code> · the author is taken from your token, never from the body</p>
+        <label for="newTitle">Title</label>
+        <input id="newTitle" type="text" maxlength="200" placeholder="A good title">
+        <label for="newBody">Body</label>
+        <textarea id="newBody" placeholder="Write something…"></textarea>
+        <div class="actions"><button class="btn primary" type="submit">Publish</button></div>
+      </form>
+
+      <div class="card">
+        <h2>Read posts</h2>
+        <p class="sub"><code>GET /users/{id}/posts?limit&amp;offset</code> · newest first · <code>GET /posts/{id}</code></p>
+        <div class="inline">
+          <span>Author id</span>
+          <input id="authorId" type="number" min="1" placeholder="id">
+          <span>per page</span>
+          <select id="pageSize"><option>5</option><option>10</option><option>15</option></select>
+          <button class="btn primary" id="loadPosts">Load</button>
+          <button class="btn ghost small" id="mineBtn">mine</button>
+          <span style="flex:1"></span>
+          <input id="postId" type="number" min="1" placeholder="post id">
+          <button class="btn" id="openPost">Open</button>
+        </div>
+        <div id="postList" style="margin-top:16px">
+          <div class="empty">Choose an author id and press Load.</div>
+        </div>
+        <div class="pager hidden" id="pager">
+          <button class="btn small" id="prevPage">← Newer</button>
+          <span id="pageInfo"></span>
+          <button class="btn small" id="nextPage">Older →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEOPLE -->
+    <div class="panel" id="tab-people">
+      <div class="card">
+        <h2>Follow someone</h2>
+        <p class="sub"><code>POST</code> / <code>DELETE /users/{id}/follow</code> · 409 if already following, 400 for yourself</p>
+        <div class="inline">
+          <span>User id</span>
+          <input id="followId" type="number" min="1" placeholder="id">
+          <button class="btn primary" id="followBtn">Follow</button>
+          <button class="btn danger" id="unfollowBtn">Unfollow</button>
+          <button class="btn" id="viewUserPosts">View posts</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>People I follow</h2>
+        <p class="sub"><code>GET /me/following?limit&amp;offset</code> · newest follow first</p>
+        <div id="followingList"><div class="empty">Log in to see whom you follow.</div></div>
+        <div class="pager hidden" id="fPager">
+          <button class="btn small" id="fPrev">← Newer</button>
+          <span id="fInfo"></span>
+          <button class="btn small" id="fNext">Older →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="inline" style="justify-content:space-between">
+        <h2 style="font-size:18px">API inspector</h2>
+        <button class="btn small ghost" id="clearLog">Clear</button>
+      </div>
+      <p class="sub" style="margin-top:2px">Every request this page sends, with the real answer.</p>
+      <div class="log" id="log"><div class="empty">No requests yet.</div></div>
+    </div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
+    getL(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    setL(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+
+  const state = {
+    api: store.getL("apiUrl") || "http://127.0.0.1:8000",
+    token: store.get("token"),
+    me: null,
+    posts: { author: null, offset: 0, limit: 5, count: 0 },
+    following: { offset: 0, limit: 5, count: 0 },
+  };
+
+  // ---------- helpers ----------
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  const initials = (name) => (name || "?").slice(0, 2);
+  const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
+  const codeClass = (s) => "c" + String(s)[0];
+
+  function toast(status, message) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.innerHTML = (status ? `<span class="code ${codeClass(status)}">${status}</span>` : "") + `<span>${esc(message)}</span>`;
+    $("toasts").appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  function errorText(data) {
+    if (!data) return "Request failed";
+    const d = data.detail;
+    if (typeof d === "string") return d;
+    if (Array.isArray(d)) return d.map((e) => `${(e.loc || []).filter((x) => x !== "body").join(".")}: ${e.msg}`).join(" · ");
+    return JSON.stringify(data);
+  }
+
+  // ---------- inspector ----------
+  function logRequest(method, path, status, ms, payload, data) {
+    const log = $("log");
+    if (log.querySelector(".empty")) log.innerHTML = "";
+    const el = document.createElement("details");
+    el.className = "entry";
+    const label = status === 0 ? "ERR" : status;
+    const body = [
+      payload !== undefined ? `<span class="k">request</span>\n${esc(typeof payload === "string" ? payload : JSON.stringify(payload, null, 2))}\n\n` : "",
+      `<span class="k">response</span>\n${data === null || data === undefined ? "(no body)" : esc(JSON.stringify(data, null, 2))}`,
+    ].join("");
+    el.innerHTML = `<summary><span class="method">${method}</span><span class="path" title="${esc(path)}">${esc(path)}</span><span class="code ${codeClass(status)}">${label}</span><span class="ms">${ms}ms</span></summary><pre>${body}</pre>`;
+    log.prepend(el);
+    while (log.children.length > 30) log.lastChild.remove();
+  }
+
+  async function api(method, path, { json, form, auth = true } = {}) {
+    const headers = {};
+    let body;
+    let shown;
+    if (json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(json); shown = json; }
+    if (form !== undefined) {
+      headers["Content-Type"] = "application/x-www-form-urlencoded";
+      body = new URLSearchParams(form).toString();
+      shown = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, k === "password" ? "••••••" : v]));
+    }
+    if (auth && state.token) headers["Authorization"] = `Bearer ${state.token}`;
+    const t0 = performance.now();
+    let status = 0, data = null;
+    try {
+      const res = await fetch(state.api.replace(/\/$/, "") + path, { method, headers, body });
+      status = res.status;
+      const text = await res.text();
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    } catch (e) {
+      data = { detail: `Cannot reach the API at ${state.api}. Is the app running, and is CORS enabled?` };
+    }
+    logRequest(method, path, status, Math.round(performance.now() - t0), shown, data);
+    if (status === 401 && auth && state.token && path !== "/auth/login") {
+      setToken(null);
+      toast(401, "Your session expired. Please log in again.");
+    }
+    return { ok: status >= 200 && status < 300, status, data };
+  }
+
+  // ---------- health ----------
+  async function checkHealth() {
+    const r = await api("GET", "/health", { auth: false });
+    $("healthDot").className = "dot " + (r.ok ? "up" : "down");
+    $("healthDot").title = r.ok ? "API and database are up" : "API not reachable";
+    return r.ok;
+  }
+
+  // ---------- auth ----------
+  function setToken(token) {
+    state.token = token;
+    store.set("token", token);
+    if (!token) { state.me = null; renderAuth(); }
+  }
+
+  async function loadMe() {
+    if (!state.token) { renderAuth(); return; }
+    const r = await api("GET", "/auth/me");
+    state.me = r.ok ? r.data : null;
+    renderAuth();
+    return r;
+  }
+
+  function renderAuth() {
+    const me = state.me;
+    $("authForms").classList.toggle("hidden", !!me);
+    $("profileCard").classList.toggle("hidden", !me);
+    $("userChip").classList.toggle("hidden", !me);
+    if (me) {
+      $("chipAvatar").textContent = initials(me.username);
+      $("chipName").textContent = me.username;
+      $("profAvatar").textContent = initials(me.username);
+      $("profName").textContent = me.username;
+      $("profId").textContent = me.id;
+      $("profEmail").textContent = me.email;
+      $("profSince").textContent = fmtDate(me.created_at);
+      $("profToken").textContent = state.token ? state.token.slice(0, 24) + "…" : "";
+      if (!$("authorId").value) $("authorId").value = me.id;
+      loadFollowing(0);
+    } else {
+      $("followingList").innerHTML = `<div class="empty">Log in to see whom you follow.</div>`;
+      $("fPager").classList.add("hidden");
+    }
+  }
+
+  $("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("regEmail").value.trim(), password = $("regPass").value;
+    const r = await api("POST", "/auth/register", { json: { email, username: $("regName").value.trim(), password }, auth: false });
+    if (!r.ok) return toast(r.status, errorText(r.data));
+    toast(r.status, `Welcome, ${r.data.username}! Logging you in…`);
+    $("logEmail").value = email;
+    $("logPass").value = password;
+    await login(email, password);
+  });
+
+  async function login(email, password) {
+    const r = await api("POST", "/auth/login", { form: { username: email, password }, auth: false });
+    if (!r.ok) return toast(r.status, errorText(r.data));
+    setToken(r.data.access_token);
+    await loadMe();
+    if (state.me) toast(200, `Logged in as ${state.me.username}`);
+  }
+
+  $("loginForm").addEventListener("submit", (e) => { e.preventDefault(); login($("logEmail").value.trim(), $("logPass").value); });
+  const logout = () => { setToken(null); toast(null, "Logged out. The token is simply forgotten by this page."); };
+  $("logoutBtn").addEventListener("click", logout);
+  $("logoutBtn2").addEventListener("click", logout);
+  $("refreshMe").addEventListener("click", async () => { const r = await loadMe(); if (r) toast(r.status, r.ok ? `You are ${r.data.username} (id ${r.data.id})` : errorText(r.data)); });
+  $("goPosts").addEventListener("click", () => { selectTab("posts"); $("authorId").value = state.me.id; loadPosts(0); });
+
+  // ---------- tabs ----------
+  function selectTab(name) {
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+
+  // ---------- posts ----------
+  function postCard(p) {
+    const mine = state.me && p.author_id === state.me.id;
+    const el = document.createElement("article");
+    el.className = "post";
+    el.dataset.id = p.id;
+    el.innerHTML = `
+      <div class="view">
+        <h3>${esc(p.title)}</h3>
+        <div class="meta">
+          <span>#${p.id}</span>
+          <span>${mine ? '<span class="mine">by you</span>' : `by user ${p.author_id}`}</span>
+          <span>${esc(fmtDate(p.created_at))}</span>
+        </div>
+        <div class="body">${linkify(p.body)}</div>
+        <div class="actions">
+          <button class="btn small" data-act="edit" ${state.me ? "" : "disabled"} title="${mine ? "" : "Not your post: the API will answer 403"}">Edit</button>
+          <button class="btn small danger" data-act="delete" ${state.me ? "" : "disabled"} title="${mine ? "" : "Not your post: the API will answer 403"}">Delete</button>
+        </div>
+      </div>
+      <div class="edit">
+        <label>Title</label><input type="text" class="eTitle" maxlength="200" value="${esc(p.title)}">
+        <label>Body</label><textarea class="eBody">${esc(p.body)}</textarea>
+        <div class="actions">
+          <button class="btn small primary" data-act="save">Save changes</button>
+          <button class="btn small ghost" data-act="cancel">Cancel</button>
+          <span class="sub" style="margin:0;align-self:center">only changed fields are sent (PATCH)</span>
+        </div>
+      </div>`;
+    el.addEventListener("click", async (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      if (act === "edit") el.classList.add("editing");
+      if (act === "cancel") el.classList.remove("editing");
+      if (act === "save") {
+        const changes = {};
+        const t = el.querySelector(".eTitle").value, b = el.querySelector(".eBody").value;
+        if (t !== p.title) changes.title = t;
+        if (b !== p.body) changes.body = b;
+        if (!Object.keys(changes).length) { el.classList.remove("editing"); return toast(null, "Nothing changed."); }
+        const r = await api("PATCH", `/posts/${p.id}`, { json: changes });
+        if (!r.ok) return toast(r.status, errorText(r.data));
+        toast(r.status, "Post updated");
+        el.replaceWith(postCard(r.data));
+      }
+      if (act === "delete") {
+        if (!confirm(`Delete “${p.title}”?`)) return;
+        const r = await api("DELETE", `/posts/${p.id}`);
+        if (!r.ok) return toast(r.status, errorText(r.data));
+        toast(r.status, "Post deleted");
+        loadPosts(state.posts.offset);
+      }
+    });
+    return el;
+  }
+
+  async function loadPosts(offset = 0) {
+    const author = parseInt($("authorId").value, 10);
+    if (!author) return toast(null, "Enter an author id first.");
+    const limit = parseInt($("pageSize").value, 10);
+    const r = await api("GET", `/users/${author}/posts?limit=${limit}&offset=${offset}`, { auth: false });
+    const list = $("postList");
+    if (!r.ok) {
+      list.innerHTML = `<div class="empty">${esc(errorText(r.data))}</div>`;
+      $("pager").classList.add("hidden");
+      return toast(r.status, errorText(r.data));
+    }
+    Object.assign(state.posts, { author, offset, limit, count: r.data.length });
+    list.innerHTML = "";
+    if (!r.data.length) list.innerHTML = `<div class="empty">${offset ? "No more posts." : `User ${author} hasn't written anything yet.`}</div>`;
+    r.data.forEach((p) => list.appendChild(postCard(p)));
+    $("pager").classList.toggle("hidden", offset === 0 && r.data.length < limit);
+    $("pageInfo").textContent = r.data.length ? `posts ${offset + 1}–${offset + r.data.length}` : "";
+    $("prevPage").disabled = offset === 0;
+    $("nextPage").disabled = r.data.length < limit;
+  }
+
+  $("loadPosts").addEventListener("click", () => loadPosts(0));
+  $("pageSize").addEventListener("change", () => state.posts.author && loadPosts(0));
+  $("mineBtn").addEventListener("click", () => { if (!state.me) return toast(null, "Log in first."); $("authorId").value = state.me.id; loadPosts(0); });
+  $("prevPage").addEventListener("click", () => loadPosts(Math.max(0, state.posts.offset - state.posts.limit)));
+  $("nextPage").addEventListener("click", () => loadPosts(state.posts.offset + state.posts.limit));
+  $("openPost").addEventListener("click", async () => {
+    const id = parseInt($("postId").value, 10);
+    if (!id) return toast(null, "Enter a post id.");
+    const r = await api("GET", `/posts/${id}`, { auth: false });
+    if (!r.ok) return toast(r.status, errorText(r.data));
+    $("postList").innerHTML = "";
+    $("postList").appendChild(postCard(r.data));
+    $("pager").classList.add("hidden");
+  });
+
+  $("composeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await api("POST", "/posts", { json: { title: $("newTitle").value, body: $("newBody").value } });
+    if (!r.ok) return toast(r.status, errorText(r.data));
+    toast(r.status, `Published “${r.data.title}” (post #${r.data.id})`);
+    $("newTitle").value = ""; $("newBody").value = "";
+    $("authorId").value = r.data.author_id;
+    loadPosts(0);
+  });
+
+  // ---------- people ----------
+  async function loadFollowing(offset = 0) {
+    if (!state.me) return;
+    const limit = state.following.limit;
+    const r = await api("GET", `/me/following?limit=${limit}&offset=${offset}`);
+    const list = $("followingList");
+    if (!r.ok) { list.innerHTML = `<div class="empty">${esc(errorText(r.data))}</div>`; return; }
+    Object.assign(state.following, { offset, count: r.data.length });
+    list.innerHTML = r.data.length ? "" : `<div class="empty">${offset ? "No more." : "You don't follow anyone yet."}</div>`;
+    r.data.forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "person";
+      row.innerHTML = `<span class="avatar">${esc(initials(u.username))}</span>
+        <div class="who"><b>${esc(u.username)}</b><span>id ${u.id} · ${esc(u.email)}</span></div>
+        <button class="btn small" data-act="posts">Posts</button>
+        <button class="btn small danger" data-act="unfollow">Unfollow</button>`;
+      row.addEventListener("click", async (e) => {
+        if (e.target.dataset.act === "posts") { $("authorId").value = u.id; selectTab("posts"); loadPosts(0); }
+        if (e.target.dataset.act === "unfollow") { await unfollow(u.id); }
+      });
+      list.appendChild(row);
+    });
+    $("fPager").classList.toggle("hidden", offset === 0 && r.data.length < limit);
+    $("fInfo").textContent = r.data.length ? `${offset + 1}–${offset + r.data.length}` : "";
+    $("fPrev").disabled = offset === 0;
+    $("fNext").disabled = r.data.length < limit;
+  }
+
+  async function follow(id) {
+    if (!state.me) return toast(null, "Log in first.");
+    const r = await api("POST", `/users/${id}/follow`);
+    toast(r.status, r.ok ? `You now follow user ${id}` : errorText(r.data));
+    if (r.ok) loadFollowing(0);
+  }
+
+  async function unfollow(id) {
+    if (!state.me) return toast(null, "Log in first.");
+    const r = await api("DELETE", `/users/${id}/follow`);
+    toast(r.status, r.ok ? `You unfollowed user ${id}` : errorText(r.data));
+    if (r.ok) loadFollowing(0);
+  }
+
+  const followTarget = () => { const id = parseInt($("followId").value, 10); if (!id) toast(null, "Enter a user id."); return id; };
+  $("followBtn").addEventListener("click", () => { const id = followTarget(); if (id) follow(id); });
+  $("unfollowBtn").addEventListener("click", () => { const id = followTarget(); if (id) unfollow(id); });
+  $("viewUserPosts").addEventListener("click", () => { const id = followTarget(); if (id) { $("authorId").value = id; selectTab("posts"); loadPosts(0); } });
+  $("fPrev").addEventListener("click", () => loadFollowing(Math.max(0, state.following.offset - state.following.limit)));
+  $("fNext").addEventListener("click", () => loadFollowing(state.following.offset + state.following.limit));
+
+  // ---------- show / hide password ----------
+  document.querySelectorAll(".pw-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = $(btn.getAttribute("aria-controls"));
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", String(show));
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      input.focus();
+    });
+  });
+  // hide the passwords again after logging in, so they're not left visible
+  const hidePasswords = () => document.querySelectorAll(".pw-toggle").forEach((btn) => {
+    $(btn.getAttribute("aria-controls")).type = "password";
+    btn.textContent = "Show";
+    btn.setAttribute("aria-pressed", "false");
+  });
+  $("loginForm").addEventListener("submit", hidePasswords);
+  $("registerForm").addEventListener("submit", hidePasswords);
+
+  // ---------- misc ----------
+  $("clearLog").addEventListener("click", () => { $("log").innerHTML = `<div class="empty">No requests yet.</div>`; });
+  $("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    store.setL("theme", root.dataset.theme);
+  });
+  const savedTheme = store.getL("theme");
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+  $("apiUrl").value = state.api;
+  $("apiUrl").addEventListener("change", () => { state.api = $("apiUrl").value.trim(); store.setL("apiUrl", state.api); checkHealth(); });
+  $("checkHealth").addEventListener("click", checkHealth);
+
+  checkHealth().then(() => loadMe());
+})();
+</script>
+</body>
+</html>

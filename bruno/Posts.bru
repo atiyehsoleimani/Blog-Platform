@@ -1,0 +1,22 @@
+meta {
+  name: Posts
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://127.0.0.1:8000/users/3/posts?limit=2&offset=2
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 2
+  offset: 2
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

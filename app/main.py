@@ -5,8 +5,10 @@ from sqlalchemy.orm import Session
 from app.routes.auth import router as auth_router
 from app.routes.posts import router as post_router
 from app.routes.users import router as user_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Blog Platform")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 @app.get("/health")
