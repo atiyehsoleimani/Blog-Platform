@@ -1,5 +1,5 @@
 
-from app.schemas.post import PostCreate, PostRead, PostUpdate
+from app.schemas.post import PostCreate, PostRead, PostUpdate, AiPermission
 from fastapi import Depends, APIRouter, HTTPException, Query
 from app.use_cases.post_use_cases import PostUseCases, PostNotFoundError, PostPermissionError, UserNotFoundError
 from app.dependencies import get_post_repository, get_post_use_cases, get_current_user
@@ -44,6 +44,19 @@ def edit(post_id: int, post_in: PostUpdate, post_use_case: PostUseCases=Depends(
         except PostNotFoundError as e:
             raise HTTPException(status_code=404, detail=e.detail)
         
+
+@router.put("/posts/{post_id}/ai-permission")
+def set_ai_permission(post_id: int, permission: AiPermission,
+                      post_use_case: PostUseCases = Depends(get_post_use_cases),
+                      current_user: UserRead = Depends(get_current_user)) -> PostRead:
+    try:
+        return post_use_case.set_ai_permission(post_id=post_id, current_user_id=current_user.id,
+                                               allowed=permission.allowed)
+    except PostPermissionError as e:
+        raise HTTPException(status_code=403, detail=e.detail)
+    except PostNotFoundError as e:
+        raise HTTPException(status_code=404, detail=e.detail)
+
 
 @router.delete("/posts/{post_id}", status_code=204)
 def delete(post_id: int, post_use_case: PostUseCases=Depends(get_post_use_cases),

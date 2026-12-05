@@ -20,3 +20,9 @@ class PostRead(BaseModel):
     author_id: int
     body: str
     created_at: datetime
+    ai_allowed: bool
+
+
+class AiPermission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    allowed: bool

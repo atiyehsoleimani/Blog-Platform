@@ -45,6 +45,17 @@ class PostUseCases:
             raise UserNotFoundError
         return self.repo.get_by_author(author_id=author_id, limit=limit, offset=offset)
 
+    def set_ai_permission(self, post_id: int, current_user_id: int, allowed: bool) -> PostRead:
+        """Grant (allowed=True) or revoke (allowed=False) the AI assistant's use of this post.
+        Only the author decides. Setting the same value twice is fine."""
+        post = self.repo.get_by_id(post_id)
+        if post is None:
+            raise PostNotFoundError
+        if post.author_id != current_user_id:
+            raise PostPermissionError
+
+        return self.repo.set_ai_allowed(post_id, allowed)
+
     def get_post(self, post_id: int) -> PostRead:
         post=self.repo.get_by_id(post_id)
         if post is None:

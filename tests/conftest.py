@@ -12,7 +12,7 @@ from app.database import engine
 def client():
     yield TestClient(app)
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE follows, posts, users RESTART IDENTITY CASCADE"))
+        connection.execute(text("TRUNCATE likes, follows, posts, users RESTART IDENTITY CASCADE"))
 
 
 def register_and_login(client, name):

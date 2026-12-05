@@ -22,3 +22,7 @@ class PostRepository(ABC):
     def delete(self, post_id: int):
         raise NotImplementedError
 
+    @abstractmethod
+    def set_ai_allowed(self, post_id: int, allowed: bool) -> PostRead:
+        raise NotImplementedError
+

@@ -48,4 +48,11 @@ class SqlAlchemyPostRepository(PostRepository):
         post = self.session.get(Post, post_id)
         self.session.delete(post)
         self.session.commit()
+
+    def set_ai_allowed(self, post_id: int, allowed: bool) -> PostRead:
+        post = self.session.get(Post, post_id)
+        post.ai_allowed = allowed
+        self.session.commit()
+        self.session.refresh(post)
+        return PostRead.model_validate(post)
         

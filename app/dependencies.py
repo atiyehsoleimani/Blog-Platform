@@ -7,6 +7,9 @@ from app.use_cases.user_use_cases import UserUseCases, InvalidCredentialError
 from app.repository.sqlalchemy_user_repository import SqlAlchemyUserRepository
 from app.repository.sqlalchemy_post_repository import SqlAlchemyPostRepository
 from app.repository.sqlalchemy_follow_repository import SqlAlchemyFollowRepository
+from app.repository.sqlalchemy_like_repository import SqlAlchemyLikeRepository
+from app.use_cases.like_use_cases import LikeUseCases
+from app.contracts.like_repository import LikeRepository
 from app.use_cases.post_use_cases import PostUseCases
 from app.use_cases.follow_use_cases import FollowUseCases
 from app.contracts.post_repository import PostRepository
@@ -42,4 +45,13 @@ def get_follow_repository(session: Session=Depends(get_db)) -> FollowRepository:
 def get_follow_use_cases(repository: FollowRepository=Depends(get_follow_repository),
                           user_repository: UserRepository=Depends(get_user_repository)) -> FollowUseCases:
     return FollowUseCases(repo=repository, user_repo=user_repository)
+
+
+def get_like_repository(session: Session = Depends(get_db)) -> LikeRepository:
+    return SqlAlchemyLikeRepository(session)
+
+
+def get_like_use_cases(like_repository: LikeRepository = Depends(get_like_repository),
+                       post_repository: PostRepository = Depends(get_post_repository)) -> LikeUseCases:
+    return LikeUseCases(like_repo=like_repository, post_repo=post_repository)
     
