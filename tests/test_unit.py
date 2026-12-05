@@ -31,7 +31,8 @@ def test_token_with_wrong_secret_is_refused():
 def test_only_author_can_delete_post():
     post_repo = Mock()
     post_repo.get_by_id.return_value = Mock(author_id=1)
-    use_cases = PostUseCases(repo=post_repo, user_repo=Mock())
+    
+    use_cases = PostUseCases(repo=post_repo, user_repo=Mock(), indexer=Mock())
 
     with pytest.raises(PostPermissionError):
         use_cases.delete(post_id=7, current_user_id=2)

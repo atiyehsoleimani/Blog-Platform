@@ -14,7 +14,17 @@ from app.use_cases.post_use_cases import PostUseCases
 from app.use_cases.follow_use_cases import FollowUseCases
 from app.contracts.post_repository import PostRepository
 from app.contracts.follow_repository import FollowRepository
+from app.contracts.chunk_repository import ChunkRepository
+from app.repository.sqlalchemy_chunk_repository import SqlAlchemyChunkRepository
+from app.use_cases.indexing_use_cases import IndexingUseCases
 from app.schemas.user import UserRead
+from functools import lru_cache
+from app.contracts.embedder import Embedder
+from app.embedder.sentence_transformer_embedder import SentenceTransformerEmbedder
+
+@lru_cache
+def get_embedder() -> Embedder:
+    return SentenceTransformerEmbedder()
 
 def get_user_repository(session: Session=Depends(get_db)) -> UserRepository:
     return SqlAlchemyUserRepository(session)
@@ -35,9 +45,6 @@ def get_current_user(
 def get_post_repository(session: Session=Depends(get_db)) -> PostRepository:
     return SqlAlchemyPostRepository(session)
 
-def get_post_use_cases(repository: PostRepository=Depends(get_post_repository), 
-                       user_repository: UserRepository=Depends(get_user_repository)) -> PostUseCases:
-    return PostUseCases(repo=repository, user_repo=user_repository)
 
 def get_follow_repository(session: Session=Depends(get_db)) -> FollowRepository:
     return SqlAlchemyFollowRepository(session)
@@ -54,4 +61,19 @@ def get_like_repository(session: Session = Depends(get_db)) -> LikeRepository:
 def get_like_use_cases(like_repository: LikeRepository = Depends(get_like_repository),
                        post_repository: PostRepository = Depends(get_post_repository)) -> LikeUseCases:
     return LikeUseCases(like_repo=like_repository, post_repo=post_repository)
-    
+
+
+def get_chunk_repository(session: Session=Depends(get_db)) -> ChunkRepository:
+    return SqlAlchemyChunkRepository(session)
+
+def get_indexing_use_cases(chunk_repository: ChunkRepository=Depends(get_chunk_repository), 
+                           embedder: Embedder=Depends(get_embedder)) -> IndexingUseCases:
+    return IndexingUseCases(chunk_repo=chunk_repository, embedder=embedder)
+
+def get_post_use_cases(repository: PostRepository=Depends(get_post_repository), 
+                       user_repository: UserRepository=Depends(get_user_repository),
+                       indexing_use_case: IndexingUseCases=Depends(get_indexing_use_cases)) -> PostUseCases:
+    return PostUseCases(repo=repository, user_repo=user_repository, indexer=indexing_use_case)
+
+
+
